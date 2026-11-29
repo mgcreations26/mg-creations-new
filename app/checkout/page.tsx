@@ -4,12 +4,43 @@ import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/sheets";
-import { ShieldCheck, Lock, ArrowRight, Sparkles } from "lucide-react";
+import discountsData from "@/data/discounts.json";
+import { ShieldCheck, Lock, ArrowRight, Sparkles, Tag, X } from "lucide-react";
 
 export default function CheckoutPage() {
     const { items, hydrated } = useCart();
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+    const [promoInput, setPromoInput] = useState("");
+    const [appliedPromo, setAppliedPromo] = useState<{
+        code: string;
+        percentOff: number;
+    } | null>(null);
+    const [promoFeedback, setPromoFeedback] = useState("");
+
+    function applyPromoCode() {
+        const normalized = promoInput.trim().toUpperCase();
+        if (!normalized) {
+            setPromoFeedback("Please enter a promo code.");
+            return;
+        }
+        const match = discountsData.discounts.find(
+            (d) => d.active && d.code.toUpperCase() === normalized
+        );
+        if (!match) {
+            setAppliedPromo(null);
+            setPromoFeedback("Invalid or expired promo code.");
+            return;
+        }
+        setAppliedPromo({ code: match.code, percentOff: match.percentOff });
+        setPromoFeedback(`${match.code} applied — ${match.percentOff}% off!`);
+    }
+
+    function removePromoCode() {
+        setAppliedPromo(null);
+        setPromoInput("");
+        setPromoFeedback("");
+    }
 
     async function startCheckout() {
         if (loading) return;
@@ -29,6 +60,7 @@ export default function CheckoutPage() {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
+                    promoCode: appliedPromo?.code,
                     items: items.map((item) => ({
                         productId: item.productId,
                         quantity: item.quantity,
@@ -152,10 +184,65 @@ export default function CheckoutPage() {
                         ))}
                     </ul>
 
+                    <div className="mt-4 border-t border-[#e0bfb8]/40 pt-5">
+                        <label
+                            htmlFor="checkout-promo-code"
+                            className="block text-xs font-bold uppercase tracking-wider text-[#59413c] mb-2"
+                        >
+                            Promo Code
+                        </label>
+                        {appliedPromo ? (
+                            <div className="flex items-center justify-between rounded-2xl border border-[#a93017]/30 bg-[#fff8f5] px-4 py-3 text-xs sm:text-sm">
+                                <span className="inline-flex items-center gap-2 font-bold text-[#a93017]">
+                                    <Tag className="w-4 h-4" />
+                                    <span>
+                                        {appliedPromo.code} ({appliedPromo.percentOff}% off)
+                                    </span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={removePromoCode}
+                                    aria-label="Remove promo code"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#59413c] hover:text-[#a93017] cursor-pointer"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                    <span>Remove</span>
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex gap-2">
+                                <input
+                                    id="checkout-promo-code"
+                                    type="text"
+                                    value={promoInput}
+                                    onChange={(e) => setPromoInput(e.target.value)}
+                                    placeholder="WELCOME10, SAVE10, or MGCVIP"
+                                    className="flex-1 rounded-full border border-[#e0bfb8] bg-[#fffaf5] px-4 py-2.5 text-sm text-[#1f1b17] placeholder:text-[#8d716b] focus:border-[#a93017] focus:outline-none uppercase"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={applyPromoCode}
+                                    className="rounded-full bg-[#fdf2eb] border border-[#e0bfb8] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1f1b17] hover:bg-[#f7ece5] transition-colors cursor-pointer"
+                                >
+                                    Apply
+                                </button>
+                            </div>
+                        )}
+                        {promoFeedback && !appliedPromo && (
+                            <p className="mt-2 text-xs font-semibold text-red-700">
+                                {promoFeedback}
+                            </p>
+                        )}
+                    </div>
+
                     <div className="mt-4 flex justify-between border-t border-[#e0bfb8]/40 pt-5 text-base font-bold text-[#1f1b17]">
                         <span>Total Items Subtotal</span>
                         <span className="text-xl text-[#a93017]">
-                            {formatPrice(subtotal)}
+                            {formatPrice(
+                                appliedPromo
+                                    ? subtotal * (1 - appliedPromo.percentOff / 100)
+                                    : subtotal
+                            )}
                         </span>
                     </div>
 

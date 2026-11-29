@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Sparkles, Heart } from "lucide-react";
+import NewsletterForm from "@/app/components/NewsletterForm";
 
 export default function Footer() {
   return (
     <footer className="border-t border-[#e0bfb8]/40 bg-[#fdf2eb] py-16 text-[#1f1b17] transition-colors duration-200">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+        <NewsletterForm />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           {/* BRAND COLUMN */}
           <div className="col-span-1">

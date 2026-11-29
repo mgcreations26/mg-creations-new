@@ -1,6 +1,7 @@
 
 import Stripe from "stripe";
 import { getProducts } from "@/lib/sheets";
+import discountsData from "@/data/discounts.json";
 
 export const runtime = "nodejs";
 
@@ -100,13 +101,34 @@ export async function POST(request: Request) {
             !isRecord(body) ||
             !Array.isArray(body.items) ||
             body.items.length === 0 ||
-            body.items.length > 50
+            body.items.length > 50 ||
+            (body.promoCode !== undefined && typeof body.promoCode !== "string")
         ) {
             return Response.json(
                 { error: "Your cart is empty or invalid." },
                 { status: 400 }
             );
         }
+
+        const requestedPromoCode =
+            typeof body.promoCode === "string"
+                ? body.promoCode.trim().toUpperCase()
+                : "";
+
+        const matchedDiscount = requestedPromoCode
+            ? discountsData.discounts.find(
+                  (d) => d.active && d.code.toUpperCase() === requestedPromoCode
+              )
+            : undefined;
+
+        if (requestedPromoCode && !matchedDiscount) {
+            return Response.json(
+                { error: "Invalid or expired promo code." },
+                { status: 400 }
+            );
+        }
+
+        const discountPercent = matchedDiscount?.percentOff ?? 0;
 
         const items: CheckoutItem[] = [];
 
@@ -235,6 +257,11 @@ export async function POST(request: Request) {
                 );
             }
 
+            const discountedUnitAmount =
+                discountPercent > 0
+                    ? Math.max(50, Math.round(unitAmount * (1 - discountPercent / 100)))
+                    : unitAmount;
+
             const variant = [
                 confirmedStyle,
                 item.selectedColor,
@@ -247,7 +274,7 @@ export async function POST(request: Request) {
                 quantity: item.quantity,
                 price_data: {
                     currency: "usd",
-                    unit_amount: unitAmount,
+                    unit_amount: discountedUnitAmount,
                     product_data: {
                         name: variant
                             ? `${product.title} — ${variant}`
@@ -261,7 +288,8 @@ export async function POST(request: Request) {
                             selectedStyle: item.selectedStyle || "",
                             selectedColor: item.selectedColor || "",
                             selectedSize: item.selectedSize || "",
-                            unitPrice: (unitAmount / 100).toString(),
+                            unitPrice: (discountedUnitAmount / 100).toString(),
+                            promoCode: matchedDiscount?.code ?? "",
                             orderSource: "Website",
                         },
                     },
@@ -293,7 +321,15 @@ export async function POST(request: Request) {
                         },
                     },
             ],
-            metadata: { orderSource: "Website" },
+            metadata: {
+                orderSource: "Website",
+                ...(matchedDiscount
+                    ? {
+                          promoCode: matchedDiscount.code,
+                          discountPercent: String(matchedDiscount.percentOff),
+                      }
+                    : {}),
+            },
             success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
             cancel_url: `${siteUrl}/checkout/cancel`,
         });

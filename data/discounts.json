@@ -1,0 +1,31 @@
+{
+  "discounts": [
+    {
+      "code": "WELCOME10",
+      "type": "percentage",
+      "percentOff": 10,
+      "description": "10% off all products for new email subscribers.",
+      "audience": "New email subscribers",
+      "expirationHours": null,
+      "active": true
+    },
+    {
+      "code": "SAVE10",
+      "type": "percentage",
+      "percentOff": 10,
+      "description": "10% off for abandoned cart recovery (48-hour expiration).",
+      "audience": "Abandoned cart recovery",
+      "expirationHours": 48,
+      "active": true
+    },
+    {
+      "code": "MGCVIP",
+      "type": "percentage",
+      "percentOff": 15,
+      "description": "15% off for in-person market/event leads.",
+      "audience": "In-person market/event leads",
+      "expirationHours": null,
+      "active": true
+    }
+  ]
+}

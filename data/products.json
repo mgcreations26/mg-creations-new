@@ -1,0 +1,96 @@
+{
+  "currency": "USD",
+  "auditedAt": "2026-11-29",
+  "products": [
+    {
+      "productId": "ts-g500",
+      "name": "Gildan 5000 Tee",
+      "category": "T-Shirt",
+      "retailPrice": 15.49,
+      "baseCost": 5.99,
+      "shippingCost": 4.75,
+      "marginPercent": 18.3,
+      "priceFloor": 15.49
+    },
+    {
+      "productId": "ts-b3001",
+      "name": "Bella+Canvas 3001 Tee",
+      "category": "T-Shirt",
+      "retailPrice": 21.95,
+      "baseCost": 11.29,
+      "shippingCost": 4.95,
+      "marginPercent": 20.8,
+      "priceFloor": 21.95
+    },
+    {
+      "productId": "ts-cc1717",
+      "name": "Comfort Colors 1717 Tee",
+      "category": "T-Shirt",
+      "retailPrice": 34.95,
+      "baseCost": 22.93,
+      "shippingCost": 4.75,
+      "marginPercent": 15.0,
+      "priceFloor": 34.95
+    },
+    {
+      "productId": "swsht-001",
+      "name": "Gildan 18000 Crewneck",
+      "category": "Sweatshirt",
+      "retailPrice": 38.95,
+      "baseCost": 17.87,
+      "shippingCost": 8.79,
+      "marginPercent": 20.9,
+      "priceFloor": 38.95
+    },
+    {
+      "productId": "hodie-cc1467",
+      "name": "Comfort Colors 1467 Hoodie",
+      "category": "Hoodie",
+      "retailPrice": 54.95,
+      "baseCost": 37.28,
+      "shippingCost": 8.49,
+      "marginPercent": 14.2,
+      "priceFloor": 54.95
+    },
+    {
+      "productId": "tote-lbn-001",
+      "name": "Liberty Bags Canvas Tote",
+      "category": "Tote Bag",
+      "retailPrice": 21.95,
+      "baseCost": 9.67,
+      "shippingCost": 4.95,
+      "marginPercent": 21.8,
+      "priceFloor": 21.95
+    },
+    {
+      "productId": "mug-001-11",
+      "name": "Ceramic Accent Mug 11oz",
+      "category": "Mug",
+      "retailPrice": 18.95,
+      "baseCost": 5.03,
+      "shippingCost": 7.29,
+      "marginPercent": 23.1,
+      "priceFloor": 18.95
+    },
+    {
+      "productId": "orn-iyp-series",
+      "name": "Holiday Keepsake Ornament",
+      "category": "Ornament",
+      "retailPrice": 17.95,
+      "baseCost": 7.33,
+      "shippingCost": 5.89,
+      "marginPercent": 14.3,
+      "priceFloor": 17.95
+    },
+    {
+      "productId": "hat-oto-001",
+      "name": "Otto Cap Trucker Hat",
+      "category": "Hat",
+      "retailPrice": 21.95,
+      "baseCost": 12.41,
+      "shippingCost": 5.09,
+      "marginPercent": 12.0,
+      "priceFloor": 21.95
+    }
+  ]
+}
