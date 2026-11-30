@@ -7,7 +7,7 @@ runConfig:
   # cpu: 1
   # memoryMiB: 512
 
-# Environment variables and secrets.
+  # Environment variables and secrets.
 env:
   # Public environment variables (available at build & runtime)
   - variable: NEXT_PUBLIC_GOOGLE_SHEET_ID
@@ -38,5 +38,9 @@ env:
 
   - variable: STRIPE_WEBHOOK_SECRET
     secret: STRIPE_WEBHOOK_SECRET
+    availability:
+      - RUNTIME
+  - variable: APPS_SCRIPT_SHARED_TOKEN
+    secret: APPS_SCRIPT_SHARED_TOKEN
     availability:
       - RUNTIME
